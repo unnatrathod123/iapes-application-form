@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internship Registration</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: #f8fafc; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        
+        .container { 
+            width: 100%; max-width: 750px; background: white; 
+            padding: 0px 40px 40px 40px; border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); 
+        }
+        
+        .header-section { text-align: center; margin-bottom: 20px; }
+        .header-section img { width: 75%; max-width: 100%; height: auto; margin: 0 auto; display: block; }
+        .header-section h2 { color: #0077cc; margin-top: -10px; font-size: 24px; }
+        
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .full-width { grid-column: span 2; }
+        .form-group { display: flex; flex-direction: column; }
+        label { font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 8px; }
+        .required { color: #ef4444; margin-left: 4px; }
+        
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; outline: none; }
+        input:focus { border-color: #0077cc; }
+
+        .duration-group { display: flex; gap: 10px; }
+        .duration-group > * { flex: 1; }
+        
+        /* Step Logic Styles */
+        #verification-step { text-align: center; padding: 20px 0; }
+        #registration-step { display: none; } /* Hidden by default */
+
+        button { background: #f4a340; color: white; border: none; padding: 14px; width: 100%; font-size: 16px; font-weight: 600; border-radius: 6px; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #e09230; }
+        button:disabled { background: #cbd5e1; }
+
+        .msg { padding: 15px; margin-bottom: 20px; border-radius: 6px; text-align: center; font-weight: 600; display: none; }
+        .success { display: block; background: #dcfce7; color: #166534; }
+        .error { display: block; background: #fee2e2; color: #991b1b; }
+
+        @media (max-width: 650px) { .form-grid { grid-template-columns: 1fr; } .full-width { grid-column: span 1; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-section">
+        <img src="TsLogo.png" alt="Company Logo">
+        <h2>Internship Registration</h2>
+    </div>
+
+    <div id="statusMsg" class="msg"></div>
+
+    <div id="verification-step">
+        <div class="form-group" style="text-align: left;">
+            <label>Enter Email to Start Application <span class="required">*</span></label>
+            <input type="email" id="init_email" placeholder="intern123@gmail.com">
+        </div>
+        <button type="button" id="sendLinkBtn" onclick="sendVerificationLink()" style="margin-top: 15px;">Send Verification Link</button>
+        <p style="font-size: 12px; color: #64748b; margin-top: 10px;">We will send a link to unlock the application form.</p>
+    </div>
+
+    <div id="registration-step">
+        <form id="regForm" action="submit.php" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="email" id="verified_email_field">
+            <input type="hidden" name="token" id="verified_token_field">
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label>Applying as:</label>
+                    <input type="text" id="display_email" disabled style="background: #f1f5f9; color: #64748b;">
+                </div>
+
+                <div class="form-group">
+                    <label>Full Name<span class="required">*</span></label>
+                    <input type="text" name="full_name" placeholder="E.g. Rohan Moga" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number<span class="required">*</span></label>
+                    <input type="text" name="phone" placeholder="9876543210" required>
+                </div>
+
+                <div class="form-group">
+                    <label>University / College<span class="required">*</span></label>
+                    <input type="text" name="college" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Degree<span class="required">*</span></label>
+                    <input type="text" name="degree" placeholder="BCA, B.Tech, etc." required>
+                </div>
+
+                <div class="form-group">
+                    <label>Year / Semester<span class="required">*</span></label>
+                    <select name="year" required>
+                        <option value="" disabled selected>Select Year</option>
+                        <option>1st Year</option><option>2nd Year</option>
+                        <option>3rd Year</option><option>4th Year</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>CGPA / Percentage<span class="required">*</span></label>
+                    <input type="text" name="cgpa" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Internship Field<span class="required">*</span></label>
+                    <input type="text" name="domain" placeholder="Web Development" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Duration<span class="required" >*</span></label>
+                    <div class="duration-group">
+                    <input type="number" name="duration" placeholder="Duration" required>  <select name="duration_unit" required>
+                        <option value="" disabled selected>Select Duration</option>
+                        <option>Months</option>
+                        <option>Days</option>
+                        <option>Hours</option>
+                    </select>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Skills (comma separated)<span class="required">*</span></label>
+                    <textarea name="skills" rows="2" required></textarea>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Upload Resume (PDF)<span class="required">*</span></label>
+                    <input type="file" name="resume" accept=".pdf" required>
+                </div>
+                
+                <div class="form-group full-width">
+                    <button type="submit" id="submitBtn">Submit Final Application</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // 1. Check if URL has a token (Unlock Step)
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('token') && urlParams.has('email')) {
+
+            document.getElementById('verification-step').style.display = 'none';
+            document.getElementById('registration-step').style.display = 'block';
+            
+            const email = urlParams.get('email');
+            const token = urlParams.get('token'); 
+
+            document.getElementById('display_email').value = email;
+            document.getElementById('verified_email_field').value = email;
+            document.getElementById('verified_token_field').value = token;
+        }
+    }
+
+    // 2. Function to send the verification link
+    async function sendVerificationLink() {
+        const email = document.getElementById('init_email').value;
+        const btn = document.getElementById('sendLinkBtn');
+        const msg = document.getElementById('statusMsg');
+
+        if (!email) {
+            alert("Please enter a valid email.");
+            return;
+        }
+
+        // UI Loading State
+        btn.disabled = true;
+        btn.innerText = "Checking...";
+        msg.style.display = 'none'; // Hide previous messages
+
+        try {
+            let res = await fetch('submit.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'email=' + encodeURIComponent(email)
+            });
+
+            // Parse the JSON response from PHP
+            let data = await res.json();
+
+            // Display the message returned from the database check
+            msg.innerHTML = data.message;
+            msg.style.display = 'block';
+
+            if (data.status === 'success') {
+                msg.className = "msg success";
+                btn.innerText = "Link Sent!";
+            } else {
+                // This catches the 'applied' error or mailer errors
+                msg.className = "msg error";
+                btn.disabled = false;
+                btn.innerText = "Send Verification Link";
+            }
+        } catch (err) {
+            msg.innerText = "A server error occurred. Please try again.";
+            msg.className = "msg error";
+            msg.style.display = 'block';
+            btn.disabled = false;
+            btn.innerText = "Send Verification Link";
+        }
+    }
+
+    // 3. Final Submit Logic
+    document.getElementById('regForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const btn = document.getElementById('submitBtn');
+        const msg = document.getElementById('statusMsg');
+
+        btn.disabled = true;
+        btn.innerText = "Submitting...";
+
+        try {
+            let res = await fetch(this.action, { method: 'POST', body: new FormData(this) });
+            let resultText = await res.text();
+            
+            if (res.ok) {
+                msg.innerHTML = resultText;
+                msg.className = "msg success";
+                this.reset();
+            } else {
+                throw new Error(resultText);
+            }
+        } catch (err) {
+            msg.innerText = err.message || "Error submitting form.";
+            msg.className = "msg error";
+            btn.disabled = false;
+            btn.innerText = "Submit Final Application";
+        }
+    });
+</script>
+
+</body>
+</html>
